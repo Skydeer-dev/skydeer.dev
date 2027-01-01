@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skydeer.dev</title>
+<meta name="description" content="SKYDEER.dev – A playground for code, design, and small open-source projects. Free and open-source technologies for everyone.">
+<meta name="theme-color" content="#8b7cf6">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Skydeer">
+<meta property="og:title" content="Skydeer.dev – Free and Open-Source Technologies for everyone">
+<meta property="og:description" content="A playground for code, design and everything in between. Small open-source tools, experiments and ideas by Miixu, free for everyone.">
+<meta property="og:url" content="https://skydeer.dev/">
+<meta property="og:image" content="https://skydeer.dev/assets/embed.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="SKYDEER.dev">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://skydeer.dev/assets/embed.png">
+<meta name="twitter:site" content="@SkyDeerX">
+<meta name="twitter:title" content="Skydeer.dev – Free and Open-Source Technologies for everyone">
+<meta name="twitter:description" content="A playground for code, design and everything in between. Small open-source tools, experiments and ideas by Miixu, free for everyone.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<style>
+@font-face {
+  font-family: "Audiowide";
+  src: url("/assets/fonts/Audiowide-Regular.ttf") format("truetype"),
+       url("assets/fonts/Audiowide-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --wm: clamp(54px, 11.4vw, 184px);
+  --ink: #111111;
+  --muted: #77777c;
+  --tw: #7d8df7;
+  --gh: #f2a8fa;
+  --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --weight-stroke: 0px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #ffffff;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 26px)
+    calc(env(safe-area-inset-right, 0px) + 20px)
+    calc(env(safe-area-inset-bottom, 0px) + 22px)
+    calc(env(safe-area-inset-left, 0px) + 20px);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+main {
+  grid-row: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+/* One continuous gradient behind the text. The white layer with black
+   text is blended with screen, so the gradient only shows inside the letters. */
+.brand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.gradient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ink {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  mix-blend-mode: screen;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--wm) * 0.06) 3px calc(var(--wm) * 0.12);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: var(--wm);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  -webkit-text-stroke: var(--weight-stroke) #000000;
+  paint-order: stroke fill;
+}
+
+.wordmark .dev {
+  font-size: 0.355em;
+  line-height: 1;
+  margin-left: 0.045em;
+  -webkit-text-stroke-width: calc(var(--weight-stroke) * 0.4);
+}
+
+.tagline {
+  margin: calc(var(--wm) * 0.125) 0 0;
+  font-size: calc(var(--wm) * 0.225);
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.tagline br { display: none; }
+
+/* Static fallback when WebGL is unavailable */
+.no-webgl .gradient-canvas { display: none; }
+.no-webgl .ink {
+  mix-blend-mode: normal;
+  background: none;
+  color: transparent;
+}
+.no-webgl .wordmark,
+.no-webgl .tagline {
+  background-image: linear-gradient(90deg, #a843f6 0%, #9a6cf7 28%, #7e8ff7 52%, #c79af8 74%, #f2a8fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke-width: 0;
+}
+.no-webgl .wordmark .dev { -webkit-text-stroke-width: 0; }
+
+.intro {
+  margin: 22px 0 0;
+  max-width: 420px;
+  font-family: var(--body-font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0;
+  color: #85858a;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--body-font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #96969b;
+  letter-spacing: 0.04em;
+}
+.nowrap { white-space: nowrap; }
+.tags li + li::before {
+  content: "·";
+  margin-right: 10px;
+  color: #b5b5ba;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.btn {
+  --btn: var(--tw);
+  --shadow: 125, 141, 247;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  width: 184px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--btn);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 4px rgba(var(--shadow), 0.16), 0 8px 20px -4px rgba(var(--shadow), 0.46);
+  transform: translateY(0) scale(1);
+  transition:
+    transform 320ms cubic-bezier(.34, 1.45, .64, 1),
+    box-shadow 260ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.btn.github {
+  --btn: var(--gh);
+  --shadow: 226, 132, 236;
+}
+.btn img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  display: block;
+  filter: brightness(0) invert(1);
+  transform: translate(0, 0) rotate(0);
+  transition: transform 360ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.btn.github img { width: 25px; height: 25px; }
+.btn span { display: block; line-height: 1; }
+
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 3px 6px rgba(var(--shadow), 0.18), 0 14px 28px -4px rgba(var(--shadow), 0.62);
+  }
+  .btn.twitter:hover img { animation: icon-wiggle 560ms ease; }
+  .btn.github:hover img { animation: icon-tilt 560ms ease; }
+}
+.btn:active {
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 1px 3px rgba(var(--shadow), 0.20), 0 4px 10px -3px rgba(var(--shadow), 0.40);
+  transition-duration: 110ms;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 20px -4px rgba(var(--shadow), 0.50);
+}
+
+@keyframes icon-wiggle {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-12deg) translateY(-1px); }
+  50% { transform: rotate(9deg); }
+  75% { transform: rotate(-4deg); }
+  100% { transform: rotate(0) translateX(1px); }
+}
+@keyframes icon-tilt {
+  0% { transform: rotate(0); }
+  35% { transform: rotate(10deg) translateY(-1px); }
+  70% { transform: rotate(-5deg); }
+  100% { transform: rotate(0) translateX(1px); }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand,
+  .intro,
+  .tags,
+  .btn,
+  footer {
+    animation: enter 720ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .brand { animation-delay: 40ms; }
+  .intro { animation-delay: 160ms; }
+  .tags { animation-delay: 240ms; }
+  .btn.twitter { animation-delay: 320ms; }
+  .btn.github { animation-delay: 400ms; }
+  footer { animation-delay: 480ms; }
+}
+
+footer {
+  grid-row: 3;
+  align-self: end;
+  width: 100%;
+  margin-top: 28px;
+}
+.credit {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+  font-family: var(--body-font);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.credit strong {
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+  font-size: 0.93em;
+  letter-spacing: 0.02em;
+  color: #555558;
+}
+.credit a {
+  color: #444447;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(68,68,71,0.35);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.credit a:hover { color: #111111; border-color: #111111; }
+.credit a:focus-visible { outline: 2px solid #111111; outline-offset: 2px; border-radius: 2px; }
+
+@media (min-width: 601px) and (max-width: 1100px) {
+  :root { --wm: clamp(64px, 13vw, 140px); }
+}
+
+@media (min-width: 601px) and (max-width: 680px) {
+  :root { --wm: 14vw; }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --wm: clamp(44px, 14.25vw, 86px);
+    --weight-stroke: 1.7px;
+  }
+  body {
+    padding-left: calc(env(safe-area-inset-left, 0px) + 14px);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 14px);
+  }
+  .brand { width: 100%; }
+  .ink { padding-left: 2px; padding-right: 2px; }
+  .tagline {
+    white-space: normal;
+    font-size: clamp(16px, 5.25vw, 29px);
+    line-height: 1.3;
+    margin-top: 16px;
+    -webkit-text-stroke: 0.45px #000000;
+  }
+  .tagline br { display: inline; }
+  .no-webgl .tagline { -webkit-text-stroke-width: 0; }
+
+  .intro {
+    margin-top: 22px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    max-width: 320px;
+  }
+  .tags { margin-top: 9px; font-size: 11.5px; gap: 6px 9px; }
+.tags li + li::before { margin-right: 9px; }
+
+  .links {
+    width: 90%;
+    max-width: 360px;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: nowrap;
+  }
+  .btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 52px;
+    padding: 0 16px;
+    gap: 9px;
+    font-size: 16px;
+  }
+  .btn img { width: 21px; height: 21px; }
+  .btn.github img { width: 24px; height: 24px; }
+  .credit { font-size: 13px; padding: 0 6px; }
+}
+
+@media (max-width: 340px) {
+  :root { --wm: 14.25vw; }
+  .links { flex-direction: column; }
+  .btn { flex: 0 0 auto; width: 100%; }
+  .tagline { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn img, .credit a { transition: none; }
+  .brand, .intro, .tags, .btn, footer { animation: none; }
+  @media (hover: hover) {
+    .btn:hover { transform: none; }
+    .btn.twitter:hover img, .btn.github:hover img { animation: none; transform: none; }
+  }
+  .btn:active { transform: none; }
+}
+
+  .site-logo { display:block; width:clamp(56px, 7vw, 88px); height:auto; margin:0 auto clamp(14px,2.4vw,26px); animation: logo-in 700ms cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes logo-in { from { opacity:0; transform: translateY(10px) scale(.94); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .site-logo { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <img class="site-logo" src="/assets/logo-mark.png" alt="SKYDEER logo" width="88" height="88" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/logo-mark.png'}">
+  <div class="brand" id="brand">
+    <canvas class="gradient-canvas" id="gradient" aria-hidden="true"></canvas>
+    <div class="ink">
+      <h1 class="wordmark">SKYDEER<span class="dev">.dev</span></h1>
+      <p class="tagline">Free and Open-Source <br>Technologies for everyone.</p>
+    </div>
+  </div>
+
+  <p class="intro">A little playground for code, design, and everything in between. Here I experiment with ideas, build small <span class="nowrap">open-source</span> projects, and share them freely with everyone.</p>
+  <ul class="tags" aria-label="Focus areas">
+    <li>Code</li>
+    <li>Design</li>
+    <li>Open Source</li>
+  </ul>
+
+  <nav class="links" aria-label="SKYDEER profiles">
+    <a class="btn twitter" href="https://x.com/SkyDeerX" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+      <img src="/assets/logos/x.svg" data-fallback="assets/logos/x.svg" alt="X" width="22" height="22" draggable="false">
+      <span>Twitter</span>
+    </a>
+    <a class="btn github" href="https://github.com/Skydeer-dev" target="_blank" rel="noopener noreferrer" aria-label="Github">
+      <img src="/assets/logos/github.svg" data-fallback="assets/logos/github.svg" alt="GitHub" width="25" height="25" draggable="false">
+      <span>Github</span>
+    </a>
+  </nav>
+</main>
+<script>
+(function () {
+  function useFallback(img) {
+    if (img.dataset.tried) {
+      img.style.visibility = "hidden";
+      return;
+    }
+    img.dataset.tried = "1";
+    img.src = img.getAttribute("data-fallback");
+  }
+  var logos = document.querySelectorAll(".btn img");
+  for (var i = 0; i < logos.length; i++) {
+    (function (img) {
+      img.addEventListener("error", function () { useFallback(img); });
+      if (img.complete && img.naturalWidth === 0 && img.currentSrc) useFallback(img);
+    })(logos[i]);
+  }
+})();
+</script>
+
+<footer>
+  <p class="credit"><strong>SKYDEER</strong> is a project created, designed and led by <a href="https://miixu.com" target="_blank" rel="noopener noreferrer">Miixu</a> — made with love for the open web.</p>
+</footer>
+
+<script>
+(function () {
+  var brand = document.getElementById("brand");
+  var canvas = document.getElementById("gradient");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function fallback() {
+    document.documentElement.classList.add("no-webgl");
+  }
+
+  var gl = null;
+  var opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: "default", failIfMajorPerformanceCaveat: false };
+  try {
+    gl = canvas.getContext("webgl", opts) || canvas.getContext("experimental-webgl", opts);
+  } catch (e) { gl = null; }
+  if (!gl) { fallback(); return; }
+
+  var vs = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+  var fs = [
+    "precision highp float;",
+    "uniform vec2 uRes;",
+    "uniform float uTime;",
+    "uniform vec3 uSeed;",
+    "float hash(vec2 p){",
+    "  p=fract(p*vec2(123.34,456.21));",
+    "  p+=dot(p,p+45.32);",
+    "  return fract(p.x*p.y);",
+    "}",
+    "float noise(vec2 p){",
+    "  vec2 i=floor(p); vec2 f=fract(p);",
+    "  vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);",
+    "  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x),",
+    "             mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x),u.y);",
+    "}",
+    "float fbm(vec2 p){",
+    "  float v=0.0; float a=0.5;",
+    "  for(int i=0;i<2;i++){",
+    "    v+=a*noise(p);",
+    "    p=mat2(1.60,1.20,-1.20,1.60)*p+vec2(3.1,1.7);",
+    "    a*=0.5;",
+    "  }",
+    "  return v/0.75;",
+    "}",
+    // Seamless cyclic palette: violet, blue, sky blue, light pink, pink, indigo.
+    "vec3 palette(float x){",
+    "  float v=fract(x)*6.0;",
+    "  vec3 c0=vec3(0.659,0.263,0.965);",
+    "  vec3 c1=vec3(0.478,0.561,0.969);",
+    "  vec3 c2=vec3(0.510,0.690,1.000);",
+    "  vec3 c3=vec3(0.965,0.690,0.984);",
+    "  vec3 c4=vec3(0.965,0.570,0.980);",
+    "  vec3 c5=vec3(0.490,0.350,0.900);",
+    "  float f=smoothstep(0.0,1.0,fract(v));",
+    "  if(v<1.0) return mix(c0,c1,f);",
+    "  if(v<2.0) return mix(c1,c2,f);",
+    "  if(v<3.0) return mix(c2,c3,f);",
+    "  if(v<4.0) return mix(c3,c4,f);",
+    "  if(v<5.0) return mix(c4,c5,f);",
+    "  return mix(c5,c0,f);",
+    "}",
+    "void main(){",
+    "  vec2 uv=gl_FragCoord.xy/uRes;",
+    "  float t=uTime*0.85;",
+    "  float dir=uSeed.z;",
+    "  float aspect=uRes.x/max(uRes.y,1.0);",
+    "  vec2 p=vec2(uv.x*1.65,(uv.y-0.5)*min(1.15,3.6/aspect));",
+    "  vec2 moving=p-vec2(dir*t*0.42,0.0)+uSeed.xy;",
+    "  vec2 q=vec2(",
+    "    fbm(moving+vec2(0.0,t*0.22)),",
+    "    fbm(moving+vec2(4.8,1.7)-vec2(0.0,t*0.18))",
+    "  );",
+    "  vec2 r=vec2(",
+    "    fbm(moving+1.6*q+vec2(1.7,9.2)+vec2(t*0.16,0.0)),",
+    "    fbm(moving+1.6*q+vec2(8.3,2.8)-vec2(0.0,t*0.20))",
+    "  );",
+    "  float n=fbm(moving+1.4*r);",
+    "  float wave=sin(p.x*1.7-dir*t*1.15+p.y*1.4+uSeed.x)*0.055;",
+    "  float flow=uv.x*0.74-dir*t*0.15;",
+    "  flow+=(n-0.5)*0.62+(r.x-0.5)*0.32+(q.y-0.5)*0.20+wave;",
+    // Begin close to the original left-to-right brand colors, then let the liquid take over.
+    "  vec3 col=palette(flow+0.025);",
+    "  float dither=(hash(gl_FragCoord.xy)-0.5)/255.0;",
+    "  gl_FragColor=vec4(col+dither,1.0);",
+    "}"
+  ].join("\n");
+
+  function compile(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      gl.deleteShader(s);
+      return null;
+    }
+    return s;
+  }
+  var vsh = compile(gl.VERTEX_SHADER, vs);
+  var fsh = compile(gl.FRAGMENT_SHADER, fs);
+  if (!vsh || !fsh) { fallback(); return; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vsh);
+  gl.attachShader(prog, fsh);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { fallback(); return; }
+  gl.useProgram(prog);
+
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  var uRes = gl.getUniformLocation(prog, "uRes");
+  var uTime = gl.getUniformLocation(prog, "uTime");
+  var uSeed = gl.getUniformLocation(prog, "uSeed");
+  gl.uniform3f(uSeed, Math.random() * 40.0, Math.random() * 40.0, 1.0);
+
+  var raf = 0;
+  var running = false;
+  var lost = false;
+  var drawnTime = 0;
+  var startTime = 0;
+  var lastWidth = 0;
+  var lastHeight = 0;
+
+  function resize(width, height) {
+    if (lost) return;
+    var scale = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(2, Math.round(width * scale));
+    var h = Math.max(2, Math.round(height * scale));
+    if (w === lastWidth && h === lastHeight) return;
+    lastWidth = w;
+    lastHeight = h;
+    canvas.width = w;
+    canvas.height = h;
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uRes, w, h);
+    draw();
+  }
+
+  function draw() {
+    if (lost) return;
+    gl.uniform1f(uTime, drawnTime);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  function loop() {
+    if (!running) return;
+    drawnTime = (performance.now() - startTime) / 1000;
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function play() {
+    if (running || lost || document.hidden) return;
+    if (reduce.matches) {
+      draw();
+      return;
+    }
+    running = true;
+    startTime = performance.now() - drawnTime * 1000;
+    raf = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function refresh() {
+    resize(brand.offsetWidth, brand.offsetHeight);
+  }
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function (entries) {
+      var rect = entries[0].borderBoxSize;
+      if (rect) {
+        var box = Array.isArray(rect) ? rect[0] : rect;
+        resize(box.inlineSize, box.blockSize);
+      } else {
+        refresh();
+      }
+    }).observe(brand);
+  }
+  // Also handles changes in device pixel ratio (browser zoom, moving between displays).
+  window.addEventListener("resize", refresh);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop();
+    else play();
+  });
+  function motionChanged() { stop(); play(); }
+  if (reduce.addEventListener) reduce.addEventListener("change", motionChanged);
+  else if (reduce.addListener) reduce.addListener(motionChanged);
+
+  canvas.addEventListener("webglcontextlost", function (e) {
+    e.preventDefault();
+    lost = true;
+    stop();
+    fallback();
+  });
+
+  refresh();
+  play();
+})();
+</script>
+</body>
+</html>
