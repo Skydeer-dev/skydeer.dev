@@ -1,0 +1,8 @@
+/turbai/
+  Cache-Control: no-store
+
+/turbai/index.html
+  Cache-Control: no-store
+
+/turbai/assets/*
+  Cache-Control: public, max-age=31536000, immutable
